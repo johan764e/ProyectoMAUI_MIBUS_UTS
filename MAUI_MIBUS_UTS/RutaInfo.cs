@@ -2,18 +2,27 @@
 
 public class ParadaInfo
 {
-    public string Nombre { get; set; } = "";
-    public double Lat { get; set; }
-    public double Lon { get; set; }
+    public string Nombre { get; set; } = string.Empty;
+    public string Zona { get; set; } = string.Empty;
+    public string Referencias { get; set; } = string.Empty;
+    public string Hora { get; set; } = string.Empty;
+    public string DetalleTiempo { get; set; } = string.Empty;
+    public bool EsTuParada { get; set; }
 }
 
 public class RutaInfo
 {
-    public string Nombre { get; set; } = "";
-    public string Salida { get; set; } = "";
-    public string Llegada { get; set; } = "7:25 a.m.";
-    public string Imagen { get; set; } = "";
-
-    // Paradas de la ruta en orden (lat/lon). Se dibuja la línea y un autobús en cada parada.
+    // Propiedades usadas por MainPage y EnVivoPage
+    public string NumeroRuta { get; set; } = string.Empty;
+    public string Duracion { get; set; } = string.Empty;
+    public string Etiqueta { get; set; } = string.Empty;
+    public string SubtituloZona { get; set; } = string.Empty;
+    public Color ColorDistintivo { get; set; } = Colors.OrangeRed;
     public List<ParadaInfo> Paradas { get; set; } = new();
+
+    // Propiedades originales requeridas por RutaDetallePage
+    public string Nombre { get; set; } = string.Empty;
+    public string Salida { get; set; } = string.Empty;
+    public string Llegada { get; set; } = string.Empty;
+    public string Imagen { get; set; } = string.Empty;
 }

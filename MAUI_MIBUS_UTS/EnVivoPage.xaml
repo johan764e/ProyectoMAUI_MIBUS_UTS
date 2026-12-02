@@ -2,157 +2,217 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="MAUI_MIBUS_UTS.EnVivoPage"
-             BackgroundColor="#F7F5FA">
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="#EFECE6">
 
-    <ScrollView>
-        <VerticalStackLayout Padding="20"
-                             Spacing="20">
+    <Grid>
+        <Grid RowDefinitions="*, Auto">
 
-            <VerticalStackLayout Spacing="5">
-                <Label Text="Estado del camión"
-                       FontSize="28"
-                       FontAttributes="Bold"
-                       TextColor="#59358C"/>
+            <!-- ÁREA SUPERIOR: MAPA EN VIVO O LUGARES -->
+            <Grid Grid.Row="0">
+                <GraphicsView x:Name="MapaEnVivoView" IsVisible="True" />
 
-                <Label Text="Ruta 2 · Reporte del chofer"
-                       FontSize="14"
-                       TextColor="#777777"/>
-            </VerticalStackLayout>
-
-            <!-- Reporte actual del chofer -->
-            <Border BackgroundColor="#E8F5E9"
-                    Stroke="#C8E6C9"
-                    StrokeThickness="1"
-                    StrokeShape="RoundRectangle 18"
-                    Padding="20">
-
-                <VerticalStackLayout HorizontalOptions="Center"
-                                     Spacing="8">
-                    <Label Text="✅"
-                           FontSize="40"
-                           HorizontalTextAlignment="Center"/>
-
-                    <Label Text="Sin problemas"
-                           FontSize="22"
-                           FontAttributes="Bold"
-                           TextColor="#2E7D32"
-                           HorizontalTextAlignment="Center"/>
-
-                    <Label Text="El chofer confirmó que el camión sí pasará"
-                           FontSize="13"
-                           TextColor="#777777"
-                           HorizontalTextAlignment="Center"/>
-
-                    <Label Text="Reportado a las 7:58"
-                           FontSize="12"
-                           TextColor="#777777"
-                           HorizontalTextAlignment="Center"/>
-                </VerticalStackLayout>
-            </Border>
-
-            <!-- Estados que puede reportar el chofer -->
-            <Label Text="Estados que reporta el chofer"
-                   FontSize="20"
-                   FontAttributes="Bold"
-                   TextColor="#333333"/>
-
-            <Border BackgroundColor="White"
-                    Stroke="#E5DDED"
-                    StrokeShape="RoundRectangle 12"
-                    Padding="15">
-
-                <VerticalStackLayout Spacing="10">
-                    <Label Text="✅  Sin problemas: el camión pasa a su hora"
-                           FontSize="14"
-                           TextColor="#333333"/>
-                    <Label Text="⚠️  Retraso: el camión llegará más tarde"
-                           FontSize="14"
-                           TextColor="#333333"/>
-                    <Label Text="⛔  No pasará: hay un problema con el camión"
-                           FontSize="14"
-                           TextColor="#333333"/>
-                </VerticalStackLayout>
-            </Border>
-
-            <!-- Alarma de llegada -->
-            <Label Text="Alarma de llegada"
-                   FontSize="20"
-                   FontAttributes="Bold"
-                   TextColor="#333333"/>
-
-            <Border BackgroundColor="White"
-                    Stroke="#E5DDED"
-                    StrokeShape="RoundRectangle 12"
-                    Padding="15">
-
-                <Grid ColumnDefinitions="*,Auto">
-                    <VerticalStackLayout Spacing="5">
-                        <Label Text="Avisarme 10 minutos antes"
-                               FontSize="16"
-                               FontAttributes="Bold"
-                               TextColor="#59358C"/>
-                        <Label Text="Hospital General · Llegada 8:23"
-                               FontSize="13"
-                               TextColor="#777777"/>
+                <ScrollView x:Name="LugaresEnVivoView" IsVisible="False" BackgroundColor="#F7F8FA" Padding="16,120,16,65">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="Lugares del recorrido en curso" FontSize="16" FontAttributes="Bold" TextColor="#1E242B" />
+                        <CollectionView x:Name="ListaLugaresEnVivo">
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BackgroundColor="White" StrokeThickness="0" Padding="14,12" Margin="0,0,0,8">
+                                        <Border.StrokeShape>
+                                            <RoundRectangle CornerRadius="12"/>
+                                        </Border.StrokeShape>
+                                        <VerticalStackLayout Spacing="2">
+                                            <Label Text="{Binding Nombre}" FontAttributes="Bold" FontSize="14" TextColor="#1E242B"/>
+                                            <Label Text="{Binding Referencias}" FontSize="12" TextColor="#57606A"/>
+                                        </VerticalStackLayout>
+                                    </Border>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
                     </VerticalStackLayout>
+                </ScrollView>
 
-                    <Switch Grid.Column="1"
-                            IsToggled="True"
-                            OnColor="#59358C"
-                            VerticalOptions="Center"/>
+                <!-- Tarjeta superior -->
+                <Border VerticalOptions="Start" Margin="16,36,16,0"
+                        BackgroundColor="White" StrokeThickness="0" Padding="16,12">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="16"/>
+                    </Border.StrokeShape>
+                    <VerticalStackLayout Spacing="8">
+                        <HorizontalStackLayout Spacing="10">
+                            <BoxView Color="#D34E18" WidthRequest="10" HeightRequest="10" CornerRadius="5" VerticalOptions="Center"/>
+                            <Label x:Name="LblOrigenEnVivo" Text="Punto de salida" FontAttributes="Bold" TextColor="#1E242B" FontSize="14"/>
+                        </HorizontalStackLayout>
+                        <HorizontalStackLayout Spacing="10">
+                            <BoxView Color="#1E242B" WidthRequest="10" HeightRequest="10" VerticalOptions="Center"/>
+                            <Label Text="Universidad Tecnológica del Sur (UTS)" FontAttributes="Bold" TextColor="#1E242B" FontSize="14"/>
+                        </HorizontalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Botones flotantes Croquis HD / Lugares -->
+                <HorizontalStackLayout VerticalOptions="End"
+                                       HorizontalOptions="End"
+                                       Spacing="8"
+                                       Margin="0,0,16,14">
+                    <Button Text="🖼️ Croquis HD"
+                            Clicked="OnVerCroquisEnVivoClicked"
+                            BackgroundColor="#007A53"
+                            TextColor="White"
+                            FontAttributes="Bold"
+                            FontSize="12"
+                            CornerRadius="20"
+                            Padding="14,8"
+                            HeightRequest="38"/>
+
+                    <Button x:Name="BtnCambiarVistaEnVivo"
+                            Text="📋 Ver lugares"
+                            Clicked="OnCambiarVistaEnVivoClicked"
+                            BackgroundColor="#1E242B"
+                            TextColor="White"
+                            FontAttributes="Bold"
+                            FontSize="12"
+                            CornerRadius="20"
+                            Padding="14,8"
+                            HeightRequest="38"/>
+                </HorizontalStackLayout>
+            </Grid>
+
+            <!-- PANEL INFERIOR EN VIVO -->
+            <Border Grid.Row="1" BackgroundColor="White" StrokeThickness="0" Padding="20,12,20,24">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="28,28,0,0"/>
+                </Border.StrokeShape>
+                <VerticalStackLayout Spacing="12">
+                    <BoxView Color="#D8D8D8" WidthRequest="40" HeightRequest="4" CornerRadius="2" HorizontalOptions="Center"/>
+
+                    <Grid ColumnDefinitions="*, Auto">
+                        <Label x:Name="LblTituloCamion" Text="Camión UTS" FontSize="18" FontAttributes="Bold" TextColor="#1E242B"/>
+                        <Border Grid.Column="1" BackgroundColor="#FFF1EB" StrokeThickness="0" Padding="10,4">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="8"/>
+                            </Border.StrokeShape>
+                            <Label Text="En vivo" TextColor="#D34E18" FontAttributes="Bold" FontSize="12"/>
+                        </Border>
+                    </Grid>
+
+                    <!-- Banner Oscuro -->
+                    <Border BackgroundColor="#182026" StrokeThickness="0" Padding="16,14">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="14"/>
+                        </Border.StrokeShape>
+                        <Grid ColumnDefinitions="*, Auto">
+                            <VerticalStackLayout VerticalOptions="Center" Spacing="2">
+                                <Label x:Name="LblProximaParada" Text="Rumbo a UTS" TextColor="White" FontAttributes="Bold" FontSize="14"/>
+                                <Label x:Name="LblHorarioRuta" Text="Llegada programada: 7:25 A.M." TextColor="#9BA3AB" FontSize="12"/>
+                            </VerticalStackLayout>
+                            <Label Grid.Column="1" Text="6 min" TextColor="White" FontAttributes="Bold" FontSize="24" VerticalOptions="Center"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- Lista de Paradas con resaltado -->
+                    <CollectionView x:Name="ListaParadasEnVivo" HeightRequest="210">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate>
+                                <Border StrokeThickness="0" Padding="8,2">
+                                    <Border.Triggers>
+                                        <DataTrigger TargetType="Border" Binding="{Binding EsTuParada}" Value="True">
+                                            <Setter Property="BackgroundColor" Value="#FFF1EB" />
+                                        </DataTrigger>
+                                    </Border.Triggers>
+                                    <Border.StrokeShape>
+                                        <RoundRectangle CornerRadius="10"/>
+                                    </Border.StrokeShape>
+                                    <Grid ColumnDefinitions="24, *, Auto" HeightRequest="40">
+                                        <Grid Grid.Column="0">
+                                            <BoxView Color="#D34E18" WidthRequest="2" HorizontalOptions="Center"/>
+                                            <Ellipse Fill="#D34E18" WidthRequest="10" HeightRequest="10" HorizontalOptions="Center" VerticalOptions="Center"/>
+                                        </Grid>
+                                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Padding="6,0">
+                                            <Label Text="{Binding Nombre}" FontAttributes="Bold" FontSize="13" TextColor="#1E242B"/>
+                                            <Label Text="{Binding Zona}" FontSize="11" TextColor="#6E7781"/>
+                                        </VerticalStackLayout>
+                                        <VerticalStackLayout Grid.Column="2" VerticalOptions="Center" HorizontalOptions="End">
+                                            <Label Text="{Binding Hora}" FontAttributes="Bold" FontSize="13" TextColor="#1E242B" HorizontalOptions="End"/>
+                                            <Label Text="{Binding DetalleTiempo}" FontSize="10" TextColor="#6E7781" HorizontalOptions="End"/>
+                                        </VerticalStackLayout>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+
+                    <Button Text="Dejar de compartir ubicación"
+                            BackgroundColor="White"
+                            TextColor="#1E242B"
+                            BorderColor="#D0D7DE"
+                            BorderWidth="1"
+                            FontAttributes="Bold"
+                            FontSize="14"
+                            CornerRadius="14"
+                            HeightRequest="48"
+                            Clicked="OnDejarCompartirClicked"/>
+                </VerticalStackLayout>
+            </Border>
+        </Grid>
+
+        <!-- VISOR CROQUIS HD EN VIVO -->
+        <Grid x:Name="CroquisEnVivoView"
+              IsVisible="False"
+              BackgroundColor="#E611161B"
+              Padding="12,36,12,20">
+            <Border BackgroundColor="White"
+                    StrokeThickness="0"
+                    Padding="8"
+                    HorizontalOptions="Fill"
+                    VerticalOptions="Fill">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="20"/>
+                </Border.StrokeShape>
+
+                <Grid RowDefinitions="Auto, *">
+                    <Grid Grid.Row="0" ColumnDefinitions="*, Auto" Padding="8,4,4,8">
+                        <Label x:Name="LblTituloCroquisEnVivo"
+                               Text="Croquis de Ruta"
+                               FontSize="17"
+                               FontAttributes="Bold"
+                               TextColor="#1E242B"
+                               VerticalOptions="Center"/>
+
+                        <HorizontalStackLayout Grid.Column="1" Spacing="8">
+                            <Button x:Name="BtnZoomEnVivo"
+                                    Text="🔍 Zoom +"
+                                    Clicked="OnZoomEnVivoClicked"
+                                    BackgroundColor="#EEF4FF"
+                                    TextColor="#2F6FED"
+                                    FontAttributes="Bold"
+                                    FontSize="12"
+                                    CornerRadius="14"
+                                    Padding="12,4"
+                                    HeightRequest="34"/>
+
+                            <Button Text="✕ Cerrar"
+                                    Clicked="OnCerrarCroquisEnVivoClicked"
+                                    BackgroundColor="#1E242B"
+                                    TextColor="White"
+                                    FontAttributes="Bold"
+                                    FontSize="12"
+                                    CornerRadius="14"
+                                    Padding="12,4"
+                                    HeightRequest="34"/>
+                        </HorizontalStackLayout>
+                    </Grid>
+
+                    <ScrollView Grid.Row="1" Orientation="Both">
+                        <Image x:Name="ImgCroquisEnVivo"
+                               Aspect="AspectFit"
+                               WidthRequest="420"
+                               HorizontalOptions="Center"
+                               VerticalOptions="Center" />
+                    </ScrollView>
                 </Grid>
             </Border>
-
-            <!-- Horarios -->
-            <Label Text="Próximas zonas"
-                   FontSize="20"
-                   FontAttributes="Bold"
-                   TextColor="#333333"/>
-
-            <Border BackgroundColor="White"
-                    Stroke="#E5DDED"
-                    StrokeShape="RoundRectangle 12"
-                    Padding="15">
-
-                <VerticalStackLayout Spacing="12">
-
-                    <Grid ColumnDefinitions="*,Auto">
-                        <Label Text="Hospital General"
-                               FontSize="16"
-                               FontAttributes="Bold"
-                               TextColor="#59358C"/>
-                        <Label Grid.Column="1"
-                               Text="8:23"
-                               FontSize="16"
-                               FontAttributes="Bold"
-                               TextColor="#333333"/>
-                    </Grid>
-
-                    <Grid ColumnDefinitions="*,Auto">
-                        <Label Text="Universidad"
-                               FontSize="16"
-                               FontAttributes="Bold"
-                               TextColor="#59358C"/>
-                        <Label Grid.Column="1"
-                               Text="8:45"
-                               FontSize="16"
-                               FontAttributes="Bold"
-                               TextColor="#333333"/>
-                    </Grid>
-
-                </VerticalStackLayout>
-            </Border>
-
-            <Button Text="Volver al inicio"
-                    Clicked="OnVolverClicked"
-                    BackgroundColor="White"
-                    TextColor="#59358C"
-                    BorderColor="#D6C8E8"
-                    BorderWidth="1"
-                    FontAttributes="Bold"
-                    CornerRadius="12"
-                    HeightRequest="50"/>
-
-        </VerticalStackLayout>
-    </ScrollView>
+        </Grid>
+    </Grid>
 </ContentPage>
