@@ -1,0 +1,399 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="MAUI_MIBUS_UTS.MainPage"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="#EFECE6">
+
+    <Grid>
+        <!-- PANTALLA PRINCIPAL -->
+        <Grid RowDefinitions="*, Auto">
+
+            <!-- ÁREA SUPERIOR: MAPA SIMULADO O LISTA DE LUGARES -->
+            <Grid Grid.Row="0">
+
+                <!-- VISTA 1: MAPA SIMULADO -->
+                <GraphicsView x:Name="MapaView" IsVisible="True" />
+
+                <!-- VISTA 2: LUGARES POR DONDE PASA LA RUTA -->
+                <ScrollView x:Name="LugaresView" IsVisible="False" BackgroundColor="#F7F8FA" Padding="16,125,16,65">
+                    <VerticalStackLayout Spacing="10">
+                        <Label x:Name="LblTituloLugares"
+                               Text="Lugares por donde pasa · Cajeme"
+                               FontSize="16" FontAttributes="Bold" TextColor="#1E242B" />
+                        <Label Text="Calles, avenidas y puntos de referencia del recorrido"
+                               FontSize="12" TextColor="#6E7781" Margin="0,-6,0,4"/>
+
+                        <CollectionView x:Name="ListaLugaresRecorrido">
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BackgroundColor="White" StrokeThickness="0" Padding="14,12" Margin="0,0,0,8">
+                                        <Border.StrokeShape>
+                                            <RoundRectangle CornerRadius="12"/>
+                                        </Border.StrokeShape>
+                                        <Grid ColumnDefinitions="30, *" ColumnSpacing="10">
+                                            <Border Grid.Column="0" BackgroundColor="#FFF1EB" WidthRequest="30" HeightRequest="30" VerticalOptions="Start">
+                                                <Border.StrokeShape>
+                                                    <RoundRectangle CornerRadius="15"/>
+                                                </Border.StrokeShape>
+                                                <Label Text="📍" FontSize="13" HorizontalOptions="Center" VerticalOptions="Center"/>
+                                            </Border>
+                                            <VerticalStackLayout Grid.Column="1" Spacing="2">
+                                                <Label Text="{Binding Nombre}" FontAttributes="Bold" FontSize="14" TextColor="#1E242B"/>
+                                                <Label Text="{Binding Referencias}" FontSize="12" TextColor="#57606A"/>
+                                                <Label Text="{Binding Zona}" FontSize="11" TextColor="#D34E18" FontAttributes="Bold"/>
+                                            </VerticalStackLayout>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+                    </VerticalStackLayout>
+                </ScrollView>
+
+                <!-- TARJETA SUPERIOR ORIGEN / DESTINO -->
+                <Border VerticalOptions="Start" Margin="16,36,16,0"
+                        BackgroundColor="White" StrokeThickness="0" Padding="16,12">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="16"/>
+                    </Border.StrokeShape>
+                    <Border.Shadow>
+                        <Shadow Brush="Black" Offset="0,4" Radius="10" Opacity="0.1" />
+                    </Border.Shadow>
+                    <VerticalStackLayout Spacing="8">
+                        <HorizontalStackLayout Spacing="10">
+                            <BoxView Color="#D34E18" WidthRequest="10" HeightRequest="10" CornerRadius="5" VerticalOptions="Center"/>
+                            <Label x:Name="LblOrigenRuta" Text="C. Norte (Ley Express)" FontAttributes="Bold" TextColor="#1E242B" FontSize="14"/>
+                        </HorizontalStackLayout>
+                        <HorizontalStackLayout Spacing="10">
+                            <BoxView Color="#1E242B" WidthRequest="10" HeightRequest="10" VerticalOptions="Center"/>
+                            <Label Text="Universidad Tecnológica del Sur (UTS)" FontAttributes="Bold" TextColor="#1E242B" FontSize="14"/>
+                        </HorizontalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- BOTONES FLOTANTES PARA VER CROQUIS HD O LISTA DE LUGARES -->
+                <HorizontalStackLayout VerticalOptions="End"
+                       HorizontalOptions="End"
+                       Spacing="8"
+                       Margin="0,0,16,14">
+                    <Button x:Name="BtnVerCroquis"
+            Text="🖼️ Croquis HD"
+            Clicked="OnVerCroquisClicked"
+            BackgroundColor="#007A53"
+            TextColor="White"
+            FontAttributes="Bold"
+            FontSize="12"
+            CornerRadius="20"
+            Padding="14,8"
+            HeightRequest="38">
+                        <Button.Shadow>
+                            <Shadow Brush="Black" Offset="0,3" Radius="8" Opacity="0.2" />
+                        </Button.Shadow>
+                    </Button>
+
+                    <Button x:Name="BtnCambiarVista"
+            Text="📋 Ver lugares"
+            Clicked="OnCambiarVistaClicked"
+            BackgroundColor="#1E242B"
+            TextColor="White"
+            FontAttributes="Bold"
+            FontSize="12"
+            CornerRadius="20"
+            Padding="14,8"
+            HeightRequest="38">
+                        <Button.Shadow>
+                            <Shadow Brush="Black" Offset="0,3" Radius="8" Opacity="0.2" />
+                        </Button.Shadow>
+                        
+                    </Button>
+
+                    <Button x:Name="BtnEditarRuta"
+  Text="Editar"
+  Clicked="OnEditarRutaClicked"
+  BackgroundColor="MediumPurple"
+  TextColor="White"
+  FontAttributes="Bold"
+  FontSize="12"
+  CornerRadius="20"
+  Padding="12,8"
+  MinimumWidthRequest="0"
+  HeightRequest="38">
+                        <Button.Shadow>
+                            <Shadow Brush="Black" Offset="0,3" Radius="8" Opacity="0.2" />
+                        </Button.Shadow>
+                    </Button>
+
+                    <Button x:Name="BtnEliminarRuta"
+  Text="Eliminar"
+  Clicked="OnEliminarRutaClicked"
+  BackgroundColor="#DC2626"
+  TextColor="White"
+  FontAttributes="Bold"
+  FontSize="12"
+  CornerRadius="20"
+  Padding="12,8"
+  MinimumWidthRequest="0"
+  HeightRequest="38">
+
+                        <Button.Shadow>
+                            <Shadow Brush="Black" Offset="0,3" Radius="8" Opacity="0.2" />
+                        </Button.Shadow>
+                    </Button>
+
+                    <Button x:Name="BtnCrearRuta"
+              Text="Crear"
+              Clicked="OnCrearRutaClicked"
+              BackgroundColor="Green"
+              TextColor="White"
+              FontAttributes="Bold"
+              FontSize="12"
+              CornerRadius="20"
+              Padding="12,8"
+              MinimumWidthRequest="0"
+              HeightRequest="38">
+
+                        <Button.Shadow>
+                            <Shadow Brush="Black" Offset="0,3" Radius="8" Opacity="0.2" />
+                        </Button.Shadow>
+
+
+                    </Button>
+                </HorizontalStackLayout>
+            </Grid>
+
+            <!-- PANEL INFERIOR -->
+            <Border Grid.Row="1" BackgroundColor="White" StrokeThickness="0" Padding="20,12,20,24">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="28,28,0,0"/>
+                </Border.StrokeShape>
+                <Border.Shadow>
+                    <Shadow Brush="Black" Offset="0,-4" Radius="12" Opacity="0.12" />
+                </Border.Shadow>
+
+                <VerticalStackLayout Spacing="12">
+                    <BoxView Color="#D8D8D8" WidthRequest="40" HeightRequest="4" CornerRadius="2" HorizontalOptions="Center"/>
+
+                    <Grid Grid.Row="0" ColumnDefinitions="*, Auto">
+                        <HorizontalStackLayout Grid.Column="0"
+                           Spacing="10"
+                           VerticalOptions="Center"
+                           HorizontalOptions="Start">
+                            <Label Text="Todas las Rutas UTS (11)"
+               FontSize="20"
+               FontAttributes="Bold"
+               TextColor="#1E242B"
+               VerticalOptions="Center"/>
+
+                  
+                        </HorizontalStackLayout>
+                     
+                    </Grid>
+                    <!-- SELECTOR HORIZONTAL DE RUTAS ACTIVAS -->
+                    <CollectionView x:Name="SelectorRutasCollection"
+                                    ItemsLayout="HorizontalList"
+                                    HeightRequest="76">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate>
+                                <Border Margin="0,0,10,0"
+                                        WidthRequest="145"
+                                        BackgroundColor="{Binding FondoTarjeta}"
+                                        Stroke="{Binding BordeTarjeta}"
+                                        StrokeThickness="1.5"
+                                        Padding="10">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Tapped="OnTarjetaRutaTapped" CommandParameter="{Binding .}"/>
+                                    </Border.GestureRecognizers>
+                                    <Border.StrokeShape>
+                                        <RoundRectangle CornerRadius="12"/>
+                                    </Border.StrokeShape>
+                                    <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                                        <HorizontalStackLayout Spacing="6">
+                                            <BoxView Color="{Binding ColorDistintivo}" WidthRequest="8" HeightRequest="8" CornerRadius="2" VerticalOptions="Center"/>
+                                            <Label Text="{Binding NumeroRuta}" FontAttributes="Bold" FontSize="13" TextColor="#1E242B" LineBreakMode="TailTruncation"/>
+                                        </HorizontalStackLayout>
+                                        <Label Text="{Binding Duracion}" FontSize="12" TextColor="#1E242B"/>
+                                        <Label Text="{Binding Etiqueta}" FontSize="10" FontAttributes="Bold" TextColor="#D34E18" LineBreakMode="TailTruncation"/>
+                                    </VerticalStackLayout>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+
+                    <Label x:Name="LblSubtituloZona" Text="Llegada a cada zona · Cajeme" FontSize="12" TextColor="#6E7781"/>
+
+                    <!-- LÍNEA DE TIEMPO DE PARADAS -->
+                    <CollectionView x:Name="ListaParadas" HeightRequest="195">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate>
+                                <Grid ColumnDefinitions="24, *, Auto" HeightRequest="42">
+                                    <Grid Grid.Column="0">
+                                        <BoxView Color="#D34E18" WidthRequest="2" HorizontalOptions="Center"/>
+                                        <Ellipse Fill="White" Stroke="#D34E18" StrokeThickness="2.5" WidthRequest="10" HeightRequest="10" HorizontalOptions="Center" VerticalOptions="Center"/>
+                                    </Grid>
+                                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Padding="6,0">
+                                        <Label Text="{Binding Nombre}" FontAttributes="Bold" FontSize="13" TextColor="#1E242B"/>
+                                        <Label Text="{Binding Zona}" FontSize="11" TextColor="#6E7781"/>
+                                    </VerticalStackLayout>
+                                    <VerticalStackLayout Grid.Column="2" VerticalOptions="Center" HorizontalOptions="End">
+                                        <Label Text="{Binding Hora}" FontAttributes="Bold" FontSize="13" TextColor="#1E242B" HorizontalOptions="End"/>
+                                        <Label Text="{Binding DetalleTiempo}" FontSize="10" TextColor="#6E7781" HorizontalOptions="End"/>
+                                    </VerticalStackLayout>
+                                </Grid>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+
+                    <Button x:Name="BtnElegirRuta"
+                            Text="Monitorear Ruta Cajeme"
+                            BackgroundColor="#C84B16"
+                            TextColor="White"
+                            FontAttributes="Bold"
+                            FontSize="15"
+                            CornerRadius="14"
+                            HeightRequest="50"
+                            Clicked="OnElegirRutaClicked"/>
+                </VerticalStackLayout>
+            </Border>
+        </Grid>
+
+        <!-- MODAL INTEGRADO: TODAS LAS RUTAS (PARA ELEGIR CUÁLES MONITOREAR) -->
+        <Grid x:Name="ModalTodasLasRutas"
+              IsVisible="False"
+              BackgroundColor="#80000000"
+              Padding="16,40,16,24">
+            <Border BackgroundColor="#F7F8FA" StrokeThickness="0" Padding="18">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="24"/>
+                </Border.StrokeShape>
+                <Grid RowDefinitions="Auto, Auto, *, Auto" RowSpacing="10">
+                    <Grid Grid.Row="0" ColumnDefinitions="*, Auto">
+                        <Label Text="Todas las Rutas UTS (11)" FontSize="20" FontAttributes="Bold" TextColor="#1E242B" VerticalOptions="Center"/>
+                        <Button Grid.Column="1"
+                                Text="✕"
+                                Clicked="OnCerrarTodasLasRutasClicked"
+                                BackgroundColor="#E5E9F0"
+                                TextColor="#1E242B"
+                                FontAttributes="Bold"
+                                WidthRequest="36"
+                                HeightRequest="36"
+                                CornerRadius="18"
+                                Padding="0"/>
+                    </Grid>
+
+                    <Label Grid.Row="1"
+                           Text="Activa las rutas que deseas monitorear o toca una imagen para ampliarla:"
+                           FontSize="13"
+                           TextColor="#57606A"/>
+
+                    <CollectionView Grid.Row="2" x:Name="ListaTodasLasRutas">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate>
+                                <Border BackgroundColor="White" StrokeThickness="1" Stroke="#E1E4E8" Padding="12" Margin="0,0,0,10">
+                                    <Border.StrokeShape>
+                                        <RoundRectangle CornerRadius="14"/>
+                                    </Border.StrokeShape>
+                                    <Grid RowDefinitions="Auto, Auto, Auto" ColumnDefinitions="*, Auto" RowSpacing="8">
+                                        <VerticalStackLayout Grid.Row="0" Grid.Column="0" VerticalOptions="Center">
+                                            <Label Text="{Binding NumeroRuta}" FontAttributes="Bold" FontSize="15" TextColor="#1E242B"/>
+                                            <Label Text="{Binding Etiqueta}" FontSize="12" TextColor="#007A53" FontAttributes="Bold"/>
+                                        </VerticalStackLayout>
+
+                                        <HorizontalStackLayout Grid.Row="0" Grid.Column="1" Spacing="6" VerticalOptions="Center">
+                                            <Label Text="Monitorear" FontSize="11" TextColor="#6E7781" VerticalOptions="Center"/>
+                                            <Switch IsToggled="{Binding Monitorear}" OnColor="#007A53"/>
+                                        </HorizontalStackLayout>
+
+                                        <Image Grid.Row="1" Grid.ColumnSpan="2"
+                                               Source="{Binding ImagenCroquis}"
+                                               HeightRequest="240"
+                                               Aspect="AspectFit">
+                                            <Image.GestureRecognizers>
+                                                <TapGestureRecognizer Tapped="OnImagenModalTapped" CommandParameter="{Binding .}"/>
+                                            </Image.GestureRecognizers>
+                                        </Image>
+
+                                        <Label Grid.Row="2" Grid.ColumnSpan="2"
+                                               Text="{Binding SubtituloZona}"
+                                               FontSize="12"
+                                               TextColor="#57606A"/>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+
+                    <Button Grid.Row="3"
+                            Text="Aplicar rutas seleccionadas"
+                            Clicked="OnAplicarSeleccionRutasClicked"
+                            BackgroundColor="#007A53"
+                            TextColor="White"
+                            FontAttributes="Bold"
+                            FontSize="15"
+                            CornerRadius="14"
+                            HeightRequest="48"/>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- VISOR A PANTALLA COMPLETA CON ZOOM PARA LEER EL CROQUIS EN HD -->
+        <Grid x:Name="CroquisView"
+              IsVisible="False"
+              BackgroundColor="#E611161B"
+              Padding="12,36,12,20">
+            <Border BackgroundColor="White"
+                    StrokeThickness="0"
+                    Padding="8"
+                    HorizontalOptions="Fill"
+                    VerticalOptions="Fill">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="20"/>
+                </Border.StrokeShape>
+
+                <Grid RowDefinitions="Auto, *">
+                    <Grid Grid.Row="0" ColumnDefinitions="*, Auto" Padding="8,4,4,8">
+                        <Label x:Name="LblTituloCroquisFull"
+                               Text="Croquis de Ruta"
+                               FontSize="17"
+                               FontAttributes="Bold"
+                               TextColor="#1E242B"
+                               VerticalOptions="Center"/>
+
+                        <HorizontalStackLayout Grid.Column="1" Spacing="8">
+                            <Button x:Name="BtnZoomCroquis"
+                                    Text="🔍 Zoom +"
+                                    Clicked="OnZoomCroquisClicked"
+                                    BackgroundColor="#EEF4FF"
+                                    TextColor="#2F6FED"
+                                    FontAttributes="Bold"
+                                    FontSize="12"
+                                    CornerRadius="14"
+                                    Padding="12,4"
+                                    HeightRequest="34"/>
+
+                            <Button Text="✕ Cerrar"
+                                    Clicked="OnCerrarCroquisFullClicked"
+                                    BackgroundColor="#1E242B"
+                                    TextColor="White"
+                                    FontAttributes="Bold"
+                                    FontSize="12"
+                                    CornerRadius="14"
+                                    Padding="12,4"
+                                    HeightRequest="34"/>
+
+                           
+                        </HorizontalStackLayout>
+                    </Grid>
+
+                    <ScrollView Grid.Row="1" Orientation="Both">
+                        <Image x:Name="ImgCroquisRuta"
+                               Aspect="AspectFit"
+                               WidthRequest="420"
+                               HorizontalOptions="Center"
+                               VerticalOptions="Center" />
+                    </ScrollView>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</ContentPage>
