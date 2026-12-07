@@ -9,7 +9,8 @@ public partial class MainPage : ContentPage
     private bool _mostrandoMapa = true;
     private bool _croquisAmpliado = false;
     private readonly MapaSimulado _mapaDrawable;
-    private readonly List<RutaItem> _todasLasRutas;
+    private readonly RutasDatabaseService _dbService = new();
+    private readonly ObservableCollection<RutaItem> _todasLasRutasModal = new();
     private readonly ObservableCollection<RutaItem> _rutasVisibles = new();
     private RutaItem _rutaActual = null!;
 
@@ -20,12 +21,148 @@ public partial class MainPage : ContentPage
         _mapaDrawable = new MapaSimulado { ModoEnVivo = false };
         MapaView.Drawable = _mapaDrawable;
 
-        _todasLasRutas = CrearTodasLasRutasUTS();
-        ListaTodasLasRutas.ItemsSource = _todasLasRutas;
+        ListaTodasLasRutas.ItemsSource = _todasLasRutasModal;
         SelectorRutasCollection.ItemsSource = _rutasVisibles;
 
-        ActualizarRutasMonitoreadas();
-        SeleccionarRuta(_rutasVisibles.First());
+        _ = InicializarRutasAsync();
+    }
+
+    private async Task InicializarRutasAsync()
+    {
+        var semillas = CrearTodasLasRutasUTS().Select(RutaEntidad.DesdeRutaItem).ToList();
+        await _dbService.SembrarSiEstaVaciaAsync(semillas);
+        await RefrescarDesdeBaseDeDatosAsync(seleccionarPrimeraSiNoHayActual: true);
+    }
+
+    private async Task RefrescarDesdeBaseDeDatosAsync(bool seleccionarPrimeraSiNoHayActual = false)
+    {
+        var registros = await _dbService.ObtenerRutasAsync();
+
+        _todasLasRutasModal.Clear();
+        foreach (var reg in registros)
+        {
+            _todasLasRutasModal.Add(reg.AItem());
+        }
+
+        LblTituloModalRutas.Text = $"Todas las Rutas UTS ({_todasLasRutasModal.Count})";
+
+        var activas = _todasLasRutasModal.Where(r => r.Monitorear).ToList();
+        if (activas.Count == 0 && _todasLasRutasModal.Count > 0)
+        {
+            _todasLasRutasModal[0].Monitorear = true;
+            await _dbService.ActualizarRutaAsync(RutaEntidad.DesdeRutaItem(_todasLasRutasModal[0]));
+            activas.Add(_todasLasRutasModal[0]);
+        }
+
+        _rutasVisibles.Clear();
+        foreach (var r in activas)
+        {
+            _rutasVisibles.Add(r);
+        }
+
+        if (_rutasVisibles.Count > 0)
+        {
+            var coincidente = _rutaActual != null
+                ? _rutasVisibles.FirstOrDefault(r => r.Id == _rutaActual.Id)
+                : null;
+
+            if (coincidente != null)
+            {
+                SeleccionarRuta(coincidente);
+            }
+            else if (seleccionarPrimeraSiNoHayActual || _rutaActual == null)
+            {
+                SeleccionarRuta(_rutasVisibles.First());
+            }
+        }
+    }
+
+    public async Task CrearRutaEnSqlAsync(string numeroRuta, string origen, string duracion, string etiqueta, string imagenCroquis)
+    {
+        var nueva = new RutaEntidad
+        {
+            NumeroRuta = numeroRuta,
+            Origen = origen,
+            Duracion = duracion,
+            Etiqueta = etiqueta,
+            SubtituloZona = $"Llegada a cada zona · {numeroRuta} (Llega 7:25 A.M.)",
+            ImagenCroquis = imagenCroquis,
+            ColorHex = "#007A53",
+            Monitorear = true,
+            Paradas = new List<ParadaInfo>
+            {
+                new() { Nombre = origen, Zona = "Punto de partida", Referencias = "Salida de ruta", Hora = "6:45", DetalleTiempo = "Aquí subes" },
+                new() { Nombre = "UTS", Zona = "Zona Universitaria", Referencias = "Entrada principal UTS", Hora = "7:25", DetalleTiempo = duracion }
+            }
+        };
+
+        await _dbService.CrearRutaAsync(nueva);
+        await RefrescarDesdeBaseDeDatosAsync();
+    }
+
+    public async Task EditarRutaEnSqlAsync(RutaItem rutaEditada)
+    {
+        await _dbService.ActualizarRutaAsync(RutaEntidad.DesdeRutaItem(rutaEditada));
+        await RefrescarDesdeBaseDeDatosAsync();
+    }
+
+    public async Task EliminarRutaEnSqlAsync(RutaItem rutaAEliminar)
+    {
+        await _dbService.EliminarRutaAsync(RutaEntidad.DesdeRutaItem(rutaAEliminar));
+        await RefrescarDesdeBaseDeDatosAsync(seleccionarPrimeraSiNoHayActual: true);
+    }
+
+    private async void OnNuevaRutaClicked(object? sender, EventArgs e)
+    {
+        string? nombre = await DisplayPromptAsync("Nueva ruta", "Nombre de la ruta (ej. Valle Dorado):");
+        if (string.IsNullOrWhiteSpace(nombre)) return;
+
+        string? origen = await DisplayPromptAsync("Punto de partida", "Origen de la ruta:", initialValue: nombre.Trim());
+        if (string.IsNullOrWhiteSpace(origen)) return;
+
+        string duracion = await DisplayPromptAsync("Duración", "Tiempo estimado (ej. 45 min):", initialValue: "45 min") ?? "45 min";
+        string etiqueta = await DisplayPromptAsync("Hora de salida", "Etiqueta de salida (ej. Sale 6:40 A.M.):", initialValue: "Sale 6:40 A.M.") ?? "Sale 6:40 A.M.";
+        string imagen = await DisplayPromptAsync("Croquis", "Nombre de imagen en Resources/Images:", initialValue: "ruta_cajeme.png") ?? "ruta_cajeme.png";
+
+        await CrearRutaEnSqlAsync(nombre.Trim(), origen.Trim(), duracion.Trim(), etiqueta.Trim(), imagen.Trim());
+    }
+
+    private async void OnEditarRutaClicked(object? sender, EventArgs e)
+    {
+        if (sender is not Button { CommandParameter: RutaItem ruta }) return;
+
+        string? nuevoNombre = await DisplayPromptAsync("Editar ruta", "Nombre de la ruta:", initialValue: ruta.NumeroRuta);
+        if (string.IsNullOrWhiteSpace(nuevoNombre)) return;
+
+        string? nuevoOrigen = await DisplayPromptAsync("Editar origen", "Punto de partida:", initialValue: ruta.Origen);
+        if (string.IsNullOrWhiteSpace(nuevoOrigen)) return;
+
+        string nuevaDuracion = await DisplayPromptAsync("Editar duración", "Duración:", initialValue: ruta.Duracion) ?? ruta.Duracion;
+        string nuevaEtiqueta = await DisplayPromptAsync("Editar salida", "Etiqueta de salida:", initialValue: ruta.Etiqueta) ?? ruta.Etiqueta;
+
+        ruta.NumeroRuta = nuevoNombre.Trim();
+        ruta.Nombre = ruta.NumeroRuta;
+        ruta.Origen = nuevoOrigen.Trim();
+        ruta.Duracion = nuevaDuracion.Trim();
+        ruta.Etiqueta = nuevaEtiqueta.Trim();
+        ruta.SubtituloZona = $"Llegada a cada zona · {ruta.NumeroRuta} (Llega 7:25 A.M.)";
+
+        await EditarRutaEnSqlAsync(ruta);
+    }
+
+    private async void OnBorrarRutaClicked(object? sender, EventArgs e)
+    {
+        if (sender is not Button { CommandParameter: RutaItem ruta }) return;
+
+        bool confirmar = await DisplayAlert(
+            "Eliminar ruta",
+            $"¿Seguro que deseas eliminar la ruta \"{ruta.NumeroRuta}\"?",
+            "Sí, eliminar",
+            "Cancelar");
+
+        if (!confirmar) return;
+
+        await EliminarRutaEnSqlAsync(ruta);
     }
 
     private List<RutaItem> CrearTodasLasRutasUTS()
@@ -244,23 +381,6 @@ public partial class MainPage : ContentPage
         };
     }
 
-    private void ActualizarRutasMonitoreadas()
-    {
-        var activas = _todasLasRutas.Where(r => r.Monitorear).ToList();
-
-        if (activas.Count == 0)
-        {
-            _todasLasRutas[0].Monitorear = true;
-            activas.Add(_todasLasRutas[0]);
-        }
-
-        _rutasVisibles.Clear();
-        foreach (var r in activas)
-        {
-            _rutasVisibles.Add(r);
-        }
-    }
-
     private void SeleccionarRuta(RutaItem ruta)
     {
         _rutaActual = ruta;
@@ -338,8 +458,9 @@ public partial class MainPage : ContentPage
         BtnCambiarVista.Text = _mostrandoMapa ? "📋 Ver lugares" : "🗺️ Ver mapa";
     }
 
-    private void OnAbrirTodasLasRutasClicked(object? sender, EventArgs e)
+    private async void OnAbrirTodasLasRutasClicked(object? sender, EventArgs e)
     {
+        await RefrescarDesdeBaseDeDatosAsync();
         ModalTodasLasRutas.IsVisible = true;
     }
 
@@ -348,19 +469,14 @@ public partial class MainPage : ContentPage
         ModalTodasLasRutas.IsVisible = false;
     }
 
-    private void OnAplicarSeleccionRutasClicked(object? sender, EventArgs e)
+    private async void OnAplicarSeleccionRutasClicked(object? sender, EventArgs e)
     {
-        ActualizarRutasMonitoreadas();
-
-        if (!_rutasVisibles.Contains(_rutaActual))
+        foreach (var item in _todasLasRutasModal)
         {
-            SeleccionarRuta(_rutasVisibles.First());
-        }
-        else
-        {
-            SeleccionarRuta(_rutaActual);
+            await _dbService.ActualizarRutaAsync(RutaEntidad.DesdeRutaItem(item));
         }
 
+        await RefrescarDesdeBaseDeDatosAsync(seleccionarPrimeraSiNoHayActual: true);
         ModalTodasLasRutas.IsVisible = false;
     }
 
@@ -372,6 +488,7 @@ public partial class MainPage : ContentPage
 
 public class RutaItem : RutaInfo, INotifyPropertyChanged
 {
+    public int Id { get; set; }
     public string Origen { get; set; } = string.Empty;
     public string ImagenCroquis { get; set; } = string.Empty;
 

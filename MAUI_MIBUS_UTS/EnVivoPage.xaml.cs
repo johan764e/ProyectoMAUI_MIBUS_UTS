@@ -22,6 +22,13 @@ public partial class EnVivoPage : ContentPage
             LblTituloCroquisEnVivo.Text = $"Ruta {rutaUts.NumeroRuta}";
             LblHorarioRuta.Text = $"{rutaUts.Etiqueta} · Llega 7:25 A.M.";
         }
+        else
+        {
+            LblOrigenEnVivo.Text = rutaSeleccionada.Nombre;
+            ImgCroquisEnVivo.Source = rutaSeleccionada.Imagen;
+            LblTituloCroquisEnVivo.Text = $"Ruta {rutaSeleccionada.NumeroRuta}";
+            LblHorarioRuta.Text = $"{rutaSeleccionada.Etiqueta} · Llega 7:25 A.M.";
+        }
 
         var paradaDestacada = rutaSeleccionada.Paradas.FirstOrDefault(p => p.EsTuParada);
         if (paradaDestacada != null)
@@ -66,4 +73,4 @@ public partial class EnVivoPage : ContentPage
     {
         await Navigation.PopAsync();
     }
-} 
+}

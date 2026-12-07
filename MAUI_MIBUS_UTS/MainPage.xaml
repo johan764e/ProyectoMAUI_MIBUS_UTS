@@ -203,7 +203,7 @@
             </Border>
         </Grid>
 
-        <!-- MODAL INTEGRADO: TODAS LAS RUTAS (PARA ELEGIR CUÁLES MONITOREAR) -->
+        <!-- MODAL INTEGRADO: TODAS LAS RUTAS (CRUD + ELEGIR CUÁLES MONITOREAR) -->
         <Grid x:Name="ModalTodasLasRutas"
               IsVisible="False"
               BackgroundColor="#80000000"
@@ -213,17 +213,35 @@
                     <RoundRectangle CornerRadius="24"/>
                 </Border.StrokeShape>
                 <Grid RowDefinitions="Auto, Auto, *, Auto" RowSpacing="10">
-                    <Grid Grid.Row="0" ColumnDefinitions="*, Auto">
-                        <Label Text="Todas las Rutas UTS (11)" FontSize="20" FontAttributes="Bold" TextColor="#1E242B" VerticalOptions="Center"/>
+                    <Grid Grid.Row="0" ColumnDefinitions="*, Auto, Auto" ColumnSpacing="8">
+                        <Label x:Name="LblTituloModalRutas"
+                               Text="Todas las Rutas UTS"
+                               FontSize="19"
+                               FontAttributes="Bold"
+                               TextColor="#1E242B"
+                               VerticalOptions="Center"
+                               LineBreakMode="TailTruncation"/>
+
                         <Button Grid.Column="1"
+                                Text="+ Nueva"
+                                Clicked="OnNuevaRutaClicked"
+                                BackgroundColor="#EEF4FF"
+                                TextColor="#2F6FED"
+                                FontAttributes="Bold"
+                                FontSize="12"
+                                CornerRadius="14"
+                                Padding="10,0"
+                                HeightRequest="34"/>
+
+                        <Button Grid.Column="2"
                                 Text="✕"
                                 Clicked="OnCerrarTodasLasRutasClicked"
                                 BackgroundColor="#E5E9F0"
                                 TextColor="#1E242B"
                                 FontAttributes="Bold"
-                                WidthRequest="36"
-                                HeightRequest="36"
-                                CornerRadius="18"
+                                WidthRequest="34"
+                                HeightRequest="34"
+                                CornerRadius="17"
                                 Padding="0"/>
                     </Grid>
 
@@ -239,7 +257,7 @@
                                     <Border.StrokeShape>
                                         <RoundRectangle CornerRadius="14"/>
                                     </Border.StrokeShape>
-                                    <Grid RowDefinitions="Auto, Auto, Auto" ColumnDefinitions="*, Auto" RowSpacing="8">
+                                    <Grid RowDefinitions="Auto, Auto, Auto, Auto" ColumnDefinitions="*, Auto" RowSpacing="8">
                                         <VerticalStackLayout Grid.Row="0" Grid.Column="0" VerticalOptions="Center">
                                             <Label Text="{Binding NumeroRuta}" FontAttributes="Bold" FontSize="15" TextColor="#1E242B"/>
                                             <Label Text="{Binding Etiqueta}" FontSize="12" TextColor="#007A53" FontAttributes="Bold"/>
@@ -263,6 +281,34 @@
                                                Text="{Binding SubtituloZona}"
                                                FontSize="12"
                                                TextColor="#57606A"/>
+
+                                        <HorizontalStackLayout Grid.Row="3"
+                                                               Grid.ColumnSpan="2"
+                                                               HorizontalOptions="End"
+                                                               Spacing="8"
+                                                               Margin="0,4,0,0">
+                                            <Button Text="✏️ Editar"
+                                                    Clicked="OnEditarRutaClicked"
+                                                    CommandParameter="{Binding .}"
+                                                    BackgroundColor="#F3F4F6"
+                                                    TextColor="#1E242B"
+                                                    FontAttributes="Bold"
+                                                    FontSize="12"
+                                                    CornerRadius="10"
+                                                    Padding="12,0"
+                                                    HeightRequest="32"/>
+
+                                            <Button Text="🗑️ Borrar"
+                                                    Clicked="OnBorrarRutaClicked"
+                                                    CommandParameter="{Binding .}"
+                                                    BackgroundColor="#FEE2E2"
+                                                    TextColor="#B91C1C"
+                                                    FontAttributes="Bold"
+                                                    FontSize="12"
+                                                    CornerRadius="10"
+                                                    Padding="12,0"
+                                                    HeightRequest="32"/>
+                                        </HorizontalStackLayout>
                                     </Grid>
                                 </Border>
                             </DataTemplate>
