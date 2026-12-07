@@ -112,19 +112,50 @@ public partial class MainPage : ContentPage
         await RefrescarDesdeBaseDeDatosAsync(seleccionarPrimeraSiNoHayActual: true);
     }
 
-    private async void OnNuevaRutaClicked(object? sender, EventArgs e)
+    private string _imagen = "ruta_cajeme.png";
+
+    private void OnNuevaRutaClicked(object? sender, EventArgs e)
     {
-        string? nombre = await DisplayPromptAsync("Nueva ruta", "Nombre de la ruta (ej. Valle Dorado):");
-        if (string.IsNullOrWhiteSpace(nombre)) return;
+        TxtNombre.Text = TxtOrigen.Text = TxtDuracion.Text = TxtSalida.Text = "";
+        LblImagen.Text = "";
+        _imagen = "ruta_cajeme.png";
+        FormNuevaRuta.IsVisible = true;
+    }
 
-        string? origen = await DisplayPromptAsync("Punto de partida", "Origen de la ruta:", initialValue: nombre.Trim());
-        if (string.IsNullOrWhiteSpace(origen)) return;
+    private async void OnElegirImagenClicked(object? sender, EventArgs e)
+    {
+        var archivo = await FilePicker.Default.PickAsync(
+            new PickOptions { FileTypes = FilePickerFileType.Images });
+        if (archivo == null) return;
 
-        string duracion = await DisplayPromptAsync("Duración", "Tiempo estimado (ej. 45 min):", initialValue: "45 min") ?? "45 min";
-        string etiqueta = await DisplayPromptAsync("Hora de salida", "Etiqueta de salida (ej. Sale 6:40 A.M.):", initialValue: "Sale 6:40 A.M.") ?? "Sale 6:40 A.M.";
-        string imagen = await DisplayPromptAsync("Croquis", "Nombre de imagen en Resources/Images:", initialValue: "ruta_cajeme.png") ?? "ruta_cajeme.png";
+        var destino = Path.Combine(FileSystem.AppDataDirectory,
+            $"{Guid.NewGuid()}{Path.GetExtension(archivo.FileName)}");
+        using var entrada = await archivo.OpenReadAsync();
+        using var salida = File.Create(destino);
+        await entrada.CopyToAsync(salida);
+        
+        _imagen = destino;
+        LblImagen.Text = archivo.FileName;
+    }
 
-        await CrearRutaEnSqlAsync(nombre.Trim(), origen.Trim(), duracion.Trim(), etiqueta.Trim(), imagen.Trim());
+    private async void OnGuardarRutaClicked(object? sender, EventArgs e)
+    {
+        if (string.IsNullOrWhiteSpace(TxtNombre.Text) || string.IsNullOrWhiteSpace(TxtOrigen.Text))
+        {
+            await DisplayAlert("Faltan datos", "Escribe nombre y punto de partida.", "OK");
+            return;
+        }
+
+        FormNuevaRuta.IsVisible = false;
+        await CrearRutaEnSqlAsync(TxtNombre.Text.Trim(), TxtOrigen.Text.Trim(),
+            string.IsNullOrWhiteSpace(TxtDuracion.Text) ? "45 min" : TxtDuracion.Text.Trim(),
+            string.IsNullOrWhiteSpace(TxtSalida.Text) ? "Sale 6:40 A.M." : TxtSalida.Text.Trim(),
+            _imagen);
+    }
+
+    private void OnCancelarRutaClicked(object? sender, EventArgs e)
+    {
+        FormNuevaRuta.IsVisible = false;
     }
 
     private async void OnEditarRutaClicked(object? sender, EventArgs e)

@@ -328,6 +328,25 @@
             </Border>
         </Grid>
 
+        <!-- formulario unico para nueva ruta con imagen-->
+        <Grid x:Name="FormNuevaRuta" IsVisible="False" BackgroundColor="#80000000" Padding="20">
+            <Border BackgroundColor="White" Padding="18" VerticalOptions="Center">
+                <ScrollView>
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="Nueva ruta" FontSize="19" FontAttributes="Bold" TextColor="#1E242B"/>
+                        <Entry x:Name="TxtNombre" Placeholder="Nombre de la ruta" TextColor="#1E242B"/>
+                        <Entry x:Name="TxtOrigen" Placeholder="Punto de partida" TextColor="#1E242B"/>
+                        <Entry x:Name="TxtDuracion" Placeholder="Duración" TextColor="#1E242B"/>
+                        <Entry x:Name="TxtSalida" Placeholder="Hora de salida" TextColor="#1E242B"/>
+                        <Button Text="Elegir imagen" Clicked="OnElegirImagenClicked"/>
+                        <Label x:Name="LblImagen" TextColor="#1E242B"/>
+                        <Button Text="Guardar" Clicked="OnGuardarRutaClicked"/>
+                        <Button Text="Cancelar" Clicked="OnCancelarRutaClicked"/>
+                    </VerticalStackLayout>
+                </ScrollView>
+            </Border>
+        </Grid>
+        
         <!-- VISOR A PANTALLA COMPLETA CON ZOOM PARA LEER EL CROQUIS EN HD -->
         <Grid x:Name="CroquisView"
               IsVisible="False"
