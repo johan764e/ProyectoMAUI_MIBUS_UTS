@@ -1,16 +1,20 @@
-﻿using Android.App;
+using Android.App;
 using Android.Runtime;
+using Microsoft.Maui;
+using Microsoft.Maui.Hosting;
 
-namespace MAUI_MIBUS_UTS
+namespace MAUI_MIBUS_UTS;
+
+[Application]
+public class MainApplication : MauiApplication
 {
-    [Application]
-    public class MainApplication : MauiApplication
-    {
-        public MainApplication(IntPtr handle, JniHandleOwnership ownership)
-            : base(handle, ownership)
-        {
-        }
+	public MainApplication(nint handle, JniHandleOwnership ownership)
+		: base(handle, ownership)
+	{
+	}
 
-        protected override MauiApp CreateMauiApp() => MauiProgram.CreateMauiApp();
-    }
+	protected override MauiApp CreateMauiApp()
+	{
+		return MauiProgram.CreateMauiApp();
+	}
 }
